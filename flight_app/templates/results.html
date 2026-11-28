@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Search results · Airline Reservation System{% endblock %}
+{% block content %}
+<h1>Available flights</h1>
+<p><a href="{{ url_for('main.index') }}">← New search</a></p>
+
+{% if flights %}
+<table class="flights">
+  <thead>
+    <tr>
+      <th>Flight</th><th>From</th><th>To</th><th>Date</th>
+      <th>Departs</th><th>Arrives</th><th>Status</th><th>Price</th><th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for f in flights %}
+    <tr>
+      <td>{{ f.flight_number }}<br><small>{{ f.airline }}</small></td>
+      <td>{{ f.origin }}</td>
+      <td>{{ f.destination }}</td>
+      <td>{{ f.departure_date }}</td>
+      <td>{{ f.departure_time }}</td>
+      <td>{{ f.arrival_time }}</td>
+      <td>{{ f.status }}</td>
+      <td>${{ "%.2f"|format(f.price) }}</td>
+      <td>
+        {% if f.status != "Cancelled" and f.seats_available > 0 %}
+          <a class="button" href="{{ url_for('main.book', flight_id=f.id) }}">Select</a>
+        {% else %}
+          <span class="muted">Unavailable</span>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>No flights matched your search.</p>
+{% endif %}
+{% endblock %}

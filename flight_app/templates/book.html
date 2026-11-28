@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Book {{ flight.flight_number }} · Airline Reservation System{% endblock %}
+{% block content %}
+<h1>Book flight {{ flight.flight_number }}</h1>
+<p>{{ flight.origin }} → {{ flight.destination }} on {{ flight.departure_date }}
+   at {{ flight.departure_time }} · ${{ "%.2f"|format(flight.price) }}</p>
+
+<form class="card" method="post">
+  <h2>Traveler information</h2>
+  <label for="traveler_name">Full name</label>
+  <input id="traveler_name" name="traveler_name" autocomplete="name">
+
+  <label for="traveler_email">Email</label>
+  <input id="traveler_email" name="traveler_email" type="email" autocomplete="email">
+
+  <h2>Payment</h2>
+  <p class="hint">Prototype only: payment will be simulated (or use Stripe test mode).
+     Do not enter a real card.</p>
+
+  <button type="submit">Purchase ticket</button>
+</form>
+{% endblock %}
