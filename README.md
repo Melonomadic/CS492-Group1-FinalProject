@@ -2,9 +2,9 @@
 A system for customers of an airline company to purchase tickets and reserve seats on flights.
 
 * Keith Mereweather - Developer
-* Justin Drayton - TBD
-* Shelton Like - TBD
-* Alec Morton - TBD
+* Justin Drayton - Product Owner
+* Shelton Like - Developer 
+* Alec Morton - Scrum Master
 
 [Documentation](https://livecoloradotech-my.sharepoint.com/:f:/r/personal/alec_morton_student_ctuonline_edu/Documents/CS492-Group%201?d=w722e01b5d4974c11a7e2304fdc2d87bd&csf=1&web=1&e=GeQK9U)
 
