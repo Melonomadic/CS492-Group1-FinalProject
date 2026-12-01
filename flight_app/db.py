@@ -83,15 +83,7 @@ def get_flight(flight_id):
 
 
 def search_flights(criteria):
-    """Return flights matching the search criteria.
+    """Return flights matching the search (S01-T03, logic in db.py in the repo root)."""
+    import db as e01_db
 
-    TODO S01-T03 (Shelton): filter by the criteria the traveler entered.
-    E01 acceptance criteria: search by flight number, OR by date plus
-    'from' and 'to' airports. `criteria` is the cleaned dict returned by
-    validation.validate_search().
-
-    Placeholder: returns every flight so the results page has something to show.
-    """
-    return get_db().execute(
-        "SELECT * FROM flights ORDER BY departure_date, departure_time"
-    ).fetchall()
+    return e01_db.search_flights(criteria, get_db())

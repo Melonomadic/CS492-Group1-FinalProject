@@ -14,10 +14,25 @@ def test_home_page_loads(client):
     assert client.get("/").status_code == 200
 
 
-def test_search_shows_flights(client):
-    response = client.get("/search")
+
+def test_search_by_flight_number(client):
+    response = client.get("/search?flight_number=UA123")
     assert response.status_code == 200
     assert b"UA123" in response.data
+    assert b"AA456" not in response.data
+
+
+def test_search_by_route(client):
+    response = client.get("/search?origin=dfw&destination=ord&date=2026-12-14")
+    assert response.status_code == 200
+    assert b"UA123" in response.data
+    assert b"AA456" not in response.data
+
+
+def test_empty_search_shows_error(client):
+    response = client.get("/search")
+    assert response.status_code == 400
+    assert b"Enter a flight number" in response.data
 
 
 def test_book_page_loads(client):
