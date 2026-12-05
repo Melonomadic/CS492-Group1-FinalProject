@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Reservation confirmed · Airline Reservation System{% endblock %}
+{% block content %}
+<h1>Reservation Successful!</h1>
+<p>Your flight reservation has been confirmed.</p>
+
+<div class="card">
+  <h2>Reservation Details</h2>
+  <p><strong>Reservation Number:</strong> {{ reservation.id }}</p>
+  <p><strong>Traveler:</strong> {{ reservation.traveler_name }}</p>
+  <p><strong>Email:</strong> {{ reservation.traveler_email }}</p>
+  <p><strong>Flight:</strong> {{ reservation.flight_number }} ({{ reservation.airline }})</p>
+  <p><strong>Route:</strong> {{ reservation.origin }} → {{ reservation.destination }}</p>
+  <p><strong>Departure:</strong> {{ reservation.departure_date }} at {{ reservation.departure_time }}</p>
+  <h3>Total Paid: ${{ "%.2f"|format(reservation.price) }}</h3>
+  <p><strong>Payment Reference:</strong> {{ reservation.payment_reference }}</p>
+  <p>Payment Status: Confirmed</p>
+</div>
+
+<p><a class="button" href="{{ url_for('main.index') }}">Return to Home Page</a></p>
+{% endblock %}

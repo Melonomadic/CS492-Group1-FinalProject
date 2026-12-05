@@ -8,14 +8,16 @@
 <form class="card" method="post">
   <h2>Traveler information</h2>
   <label for="traveler_name">Full name</label>
-  <input id="traveler_name" name="traveler_name" autocomplete="name">
+  <input id="traveler_name" name="traveler_name" autocomplete="name" maxlength="100">
 
   <label for="traveler_email">Email</label>
   <input id="traveler_email" name="traveler_email" type="email" autocomplete="email">
 
   <h2>Payment</h2>
-  <p class="hint">Prototype only: payment will be simulated (or use Stripe test mode).
-     Do not enter a real card.</p>
+  <p class="hint">Prototype only: payment is simulated. Do not enter a real card.
+     Type <strong>APPROVE</strong> to approve the payment; anything else is declined.</p>
+  <label for="payment_code">Payment code</label>
+  <input id="payment_code" name="payment_code" autocomplete="off">
 
   <button type="submit">Purchase ticket</button>
 </form>
