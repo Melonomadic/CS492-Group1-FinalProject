@@ -42,6 +42,8 @@ page load can take up to a minute. When it restarts, the database resets to
 the sample flights, so test bookings don't persist. Moving to a hosted
 database is planned for Sprint 2.
 
+Alec was here for the walkthrough. Hello!
+
 ## Project layout
 
 ```
