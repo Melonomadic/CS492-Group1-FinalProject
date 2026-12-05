@@ -2,11 +2,22 @@
 A system for customers of an airline company to purchase tickets and reserve seats on flights.
 
 * Keith Mereweather - Developer
-* Justin Drayton - TBD
-* Shelton Like - TBD
-* Alec Morton - TBD
+* Justin Drayton - Product Owner
+* Shelton Like - Developer 
+* Alec Morton - Scrum Master
 
 [Documentation](https://livecoloradotech-my.sharepoint.com/:f:/r/personal/alec_morton_student_ctuonline_edu/Documents/CS492-Group%201?d=w722e01b5d4974c11a7e2304fdc2d87bd&csf=1&web=1&e=GeQK9U)
+
+## E01 flight-search logic
+
+`validation.validate_search(form)` returns validation messages for either a
+flight-number search or a date-and-route search.
+`db.search_flights(criteria, connection)` filters the SQLite `flights` table
+using the same either/or rule. Run the unit tests with:
+
+```bash
+python -m unittest discover -s tests -v
+```
 
 **How to Contribute**
 
