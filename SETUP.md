@@ -23,6 +23,8 @@
 The database (SQLite) is created automatically in the `instance/` folder and
 loaded with the sample flights in `data/flights.json` every time the app starts.
 
+Alec was her for the walkthrough.
+
 ## Run the tests
 
 ```
