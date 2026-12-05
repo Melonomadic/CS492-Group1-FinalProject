@@ -1,9 +1,5 @@
-"""SQLite database setup and queries.
 
-Sprint 1 uses SQLite. The database is rebuilt from data/flights.json every
-time the app starts, so reservations made on the live site reset when Render
-restarts the app. Moving to Render PostgreSQL is a Sprint 2 candidate.
-"""
+"""SQLite database setup and queries for the Airline Reservation System."""
 import json
 import os
 import sqlite3
@@ -11,10 +7,13 @@ import sqlite3
 from flask import current_app, g
 
 SAMPLE_DATA = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "flights.json"
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+    "data",
+    "flights.json",
 )
 
 SCHEMA = """
+DROP TABLE IF EXISTS sales;
 DROP TABLE IF EXISTS reservations;
 DROP TABLE IF EXISTS flights;
 
@@ -24,12 +23,12 @@ CREATE TABLE flights (
     airline TEXT NOT NULL,
     origin TEXT NOT NULL,
     destination TEXT NOT NULL,
-    departure_date TEXT NOT NULL,   -- YYYY-MM-DD
-    departure_time TEXT NOT NULL,   -- HH:MM
-    arrival_time TEXT NOT NULL,     -- HH:MM
+    departure_date TEXT NOT NULL,
+    departure_time TEXT NOT NULL,
+    arrival_time TEXT NOT NULL,
     price REAL NOT NULL,
     seats_available INTEGER NOT NULL,
-    status TEXT NOT NULL            -- On Time, Delayed, Cancelled
+    status TEXT NOT NULL
 );
 
 CREATE TABLE reservations (
@@ -37,7 +36,17 @@ CREATE TABLE reservations (
     flight_id INTEGER NOT NULL REFERENCES flights(id),
     traveler_name TEXT NOT NULL,
     traveler_email TEXT NOT NULL,
-    payment_reference TEXT,         -- never store real card numbers
+    payment_reference TEXT,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE sales (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    reservation_id INTEGER NOT NULL REFERENCES reservations(id),
+    flight_id INTEGER NOT NULL REFERENCES flights(id),
+    amount REAL NOT NULL,
+    payment_reference TEXT NOT NULL,
+    status TEXT NOT NULL,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 """
@@ -47,6 +56,7 @@ def get_db():
     if "db" not in g:
         g.db = sqlite3.connect(current_app.config["DATABASE"])
         g.db.row_factory = sqlite3.Row
+        g.db.execute("PRAGMA foreign_keys = ON")
     return g.db
 
 
@@ -57,18 +67,24 @@ def close_db(_error=None):
 
 
 def init_db():
-    """Create the tables and load the sample flights."""
+    """Create tables and load sample flights."""
     conn = get_db()
     conn.executescript(SCHEMA)
-    with open(SAMPLE_DATA, encoding="utf-8") as f:
-        flights = json.load(f)
+
+    with open(SAMPLE_DATA, encoding="utf-8") as file:
+        flights = json.load(file)
+
     conn.executemany(
-        """INSERT INTO flights (flight_number, airline, origin, destination,
-               departure_date, departure_time, arrival_time, price,
-               seats_available, status)
-           VALUES (:flight_number, :airline, :origin, :destination,
-               :departure_date, :departure_time, :arrival_time, :price,
-               :seats_available, :status)""",
+        """INSERT INTO flights (
+            flight_number, airline, origin, destination,
+            departure_date, departure_time, arrival_time,
+            price, seats_available, status
+        )
+        VALUES (
+            :flight_number, :airline, :origin, :destination,
+            :departure_date, :departure_time, :arrival_time,
+            :price, :seats_available, :status
+        )""",
         flights,
     )
     conn.commit()
@@ -79,11 +95,98 @@ def init_app(app):
 
 
 def get_flight(flight_id):
-    return get_db().execute("SELECT * FROM flights WHERE id = ?", (flight_id,)).fetchone()
+    return get_db().execute(
+        "SELECT * FROM flights WHERE id = ?",
+        (flight_id,),
+    ).fetchone()
 
 
 def search_flights(criteria):
-    """Return flights matching the search (S01-T03, logic in db.py in the repo root)."""
+    """Preserve the existing E01 flight search."""
     import db as e01_db
 
     return e01_db.search_flights(criteria, get_db())
+
+
+def create_reservation(flight_id, traveler_name,
+                       traveler_email, payment_reference):
+    """Create a reservation and record its sale atomically."""
+    conn = get_db()
+
+    try:
+        conn.execute("BEGIN IMMEDIATE")
+
+        flight = conn.execute(
+            """SELECT price, seats_available, status
+               FROM flights WHERE id = ?""",
+            (flight_id,),
+        ).fetchone()
+
+        if flight is None:
+            raise ValueError("Flight does not exist.")
+
+        if flight["status"].lower() == "cancelled":
+            raise ValueError("This flight has been cancelled.")
+
+        if flight["seats_available"] < 1:
+            raise ValueError("No seats are available.")
+
+        price = float(flight["price"])
+
+        cursor = conn.execute(
+            """INSERT INTO reservations (
+                flight_id, traveler_name,
+                traveler_email, payment_reference
+            ) VALUES (?, ?, ?, ?)""",
+            (
+                flight_id,
+                traveler_name,
+                traveler_email,
+                payment_reference,
+            ),
+        )
+
+        reservation_id = cursor.lastrowid
+
+        conn.execute(
+            """UPDATE flights
+               SET seats_available = seats_available - 1
+               WHERE id = ?""",
+            (flight_id,),
+        )
+
+        conn.execute(
+            """INSERT INTO sales (
+                reservation_id, flight_id,
+                amount, payment_reference, status
+            ) VALUES (?, ?, ?, ?, ?)""",
+            (
+                reservation_id,
+                flight_id,
+                price,
+                payment_reference,
+                "COMPLETED",
+            ),
+        )
+
+        conn.commit()
+        return reservation_id
+
+    except Exception:
+        conn.rollback()
+        raise
+
+
+def get_reservation(reservation_id):
+    """Retrieve reservation and flight details."""
+    return get_db().execute(
+        """SELECT r.*, f.flight_number, f.airline,
+                  f.origin, f.destination, f.departure_date,
+                  f.departure_time, f.price
+           FROM reservations r
+           JOIN flights f ON r.flight_id = f.id
+           WHERE r.id = ?""",
+        (reservation_id,),
+    ).fetchone()
+
+
