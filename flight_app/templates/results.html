@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Search results · Airline Reservation System{% endblock %}
 {% block content %}
-<h1>Available flights</h1>
+<h1>Flight status results</h1>
 <p><a href="{{ url_for('main.index') }}">← New search</a></p>
 
 {% if flights %}
@@ -35,6 +35,6 @@
   </tbody>
 </table>
 {% else %}
-<p>No flights matched your search.</p>
+<p>No flights matched your search criteria.</p>
 {% endif %}
 {% endblock %}

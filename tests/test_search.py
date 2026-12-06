@@ -22,10 +22,15 @@ class ValidateSearchTests(unittest.TestCase):
         }
         self.assertEqual(validate_search(criteria), [])
 
-    def test_requires_route_and_date_when_flight_number_is_empty(self):
-        errors = validate_search({"origin": "DFW"})
-        self.assertTrue(any("destination airport" in error for error in errors))
-        self.assertTrue(any("flight date" in error for error in errors))
+    def test_accepts_origin_or_destination_without_other_fields(self):
+        self.assertEqual(validate_search({"origin": "DFW"}), [])
+        self.assertEqual(validate_search({"destination": "ORD"}), [])
+
+    def test_requires_at_least_one_search_criterion(self):
+        errors = validate_search({})
+        self.assertTrue(any("Enter a flight number" in error for error in errors))
+        date_only = validate_search({"date": "2026-12-14"})
+        self.assertTrue(any("Enter a flight number" in error for error in date_only))
 
     def test_rejects_invalid_or_past_date(self):
         invalid_date = validate_search(
@@ -105,6 +110,20 @@ class SearchFlightsTests(unittest.TestCase):
             self.connection,
         )
         self.assertEqual([row["id"] for row in results], [1, 3])
+
+    def test_filters_by_origin_or_destination_without_a_date(self):
+        origin_results = search_flights({"origin": "dfw"}, self.connection)
+        destination_results = search_flights(
+            {"destination": "dfw"}, self.connection
+        )
+        self.assertEqual([row["id"] for row in origin_results], [1, 3, 4])
+        self.assertEqual([row["id"] for row in destination_results], [2])
+
+    def test_combines_all_provided_search_criteria(self):
+        results = search_flights(
+            {"flight_number": "ua123", "origin": "dfw"}, self.connection
+        )
+        self.assertEqual([row["id"] for row in results], [1])
 
     def test_does_not_run_an_unfiltered_search(self):
         with self.assertRaises(ValueError):

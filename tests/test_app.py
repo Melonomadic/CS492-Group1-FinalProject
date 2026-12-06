@@ -29,6 +29,22 @@ def test_search_by_route(client):
     assert b"AA456" not in response.data
 
 
+def test_search_by_origin(client):
+    response = client.get("/search?origin=dfw")
+    assert response.status_code == 200
+    assert b"UA123" in response.data
+    assert b"AA456" in response.data
+    assert b"DL789" not in response.data
+
+
+def test_search_by_destination(client):
+    response = client.get("/search?destination=dfw")
+    assert response.status_code == 200
+    assert b"DL789" in response.data
+    assert b"UA455" in response.data
+    assert b"UA123" not in response.data
+
+
 def test_empty_search_shows_error(client):
     response = client.get("/search")
     assert response.status_code == 400
