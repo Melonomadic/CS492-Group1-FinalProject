@@ -10,10 +10,11 @@ A system for customers of an airline company to purchase tickets and reserve sea
 
 ## E01 flight-search logic
 
-`validation.validate_search(form)` returns validation messages for either a
-flight-number search or a date-and-route search.
-`db.search_flights(criteria, connection)` filters the SQLite `flights` table
-using the same either/or rule. Run the unit tests with:
+`validation.validate_search(form)` returns validation messages for searches
+by flight number, origin airport, or destination airport. A departure date is
+optional and can narrow results. `db.search_flights(criteria, connection)`
+filters the SQLite `flights` table using all supplied criteria. Run the unit
+tests with:
 
 ```bash
 python -m unittest discover -s tests -v
