@@ -14,6 +14,21 @@ def test_home_page_loads(client):
     assert client.get("/").status_code == 200
 
 
+def test_flight_status_uses_local_schedule(client):
+    response = client.get("/status?flight_number=ua123&date=2026-12-14")
+
+    assert response.status_code == 200
+    assert b"UA123" in response.data
+    assert b"On Time" in response.data
+
+
+def test_flight_status_reports_unknown_flight(client):
+    response = client.get("/status?flight_number=ZZ999")
+
+    assert response.status_code == 200
+    assert b"No flight found for ZZ999" in response.data
+
+
 
 def test_search_by_flight_number(client):
     response = client.get("/search?flight_number=UA123")

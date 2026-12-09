@@ -14,6 +14,7 @@ from flask import (
 )
 
 from . import db
+from .status import lookup_flight_status
 from .validation import validate_search
 
 bp = Blueprint("main", __name__)
@@ -62,6 +63,25 @@ def search():
         "results.html",
         flights=flights,
         criteria=criteria,
+    )
+
+
+@bp.route("/status")
+def flight_status():
+    """Look up a flight's status in the local schedule."""
+    flight_number = request.args.get("flight_number", "")
+    departure_date = request.args.get("date", "").strip()
+
+    try:
+        flight = lookup_flight_status(flight_number, departure_date or None)
+    except ValueError as error:
+        flash(str(error), "error")
+        return render_template("index.html", form=request.args), 400
+
+    return render_template(
+        "status.html",
+        flight=flight,
+        flight_number=flight_number.strip().upper(),
     )
 
 
