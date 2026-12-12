@@ -189,4 +189,30 @@ def get_reservation(reservation_id):
         (reservation_id,),
     ).fetchone()
 
+def get_cancelled_flight_travelers(flight_id):
+    """Return travelers who reserved seats on a cancelled flight."""
+    connection = get_db()
+
+    return connection.execute(
+        """
+        SELECT
+            r.id AS reservation_id,
+            r.traveler_name,
+            r.traveler_email,
+            f.id AS flight_id,
+            f.flight_number,
+            f.origin,
+            f.destination,
+            f.departure_date,
+            f.departure_time,
+            f.status
+        FROM reservations AS r
+        JOIN flights AS f ON r.flight_id = f.id
+        WHERE f.id = ?
+          AND LOWER(f.status) = 'cancelled'
+        ORDER BY r.id
+        """,
+        (flight_id,),
+    ).fetchall()
+
 
