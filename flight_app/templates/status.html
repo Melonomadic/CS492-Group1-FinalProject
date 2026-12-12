@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Flight status · Airline Reservation System{% endblock %}
+{% block content %}
+<h1>Flight status</h1>
+<p><a href="{{ url_for('main.index') }}">← New search</a></p>
+
+{% if flight %}
+<section class="card">
+  <h2>{{ flight.flight_number }} · {{ flight.airline }}</h2>
+  <p>{{ flight.origin }} to {{ flight.destination }}</p>
+  <p>Departure: {{ flight.departure_date }} at {{ flight.departure_time }}</p>
+  <p>Status: <strong>{{ flight.status }}</strong></p>
+</section>
+{% else %}
+<p>No flight found for {{ flight_number }} in the local schedule.</p>
+{% endif %}
+{% endblock %}

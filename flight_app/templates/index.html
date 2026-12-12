@@ -28,4 +28,16 @@
 
   <button type="submit">Check flight status</button>
 </form>
+
+<h2>Look up by flight number</h2>
+<form class="card" action="{{ url_for('main.flight_status') }}" method="get">
+  <label for="status_flight_number">Flight number</label>
+  <input id="status_flight_number" name="flight_number" placeholder="e.g., UA123"
+         value="{{ form.get('flight_number', '') }}">
+
+  <label for="status_date">Departure date (optional)</label>
+  <input id="status_date" name="date" type="date" value="{{ form.get('date', '') }}">
+
+  <button type="submit">Look up status</button>
+</form>
 {% endblock %}
