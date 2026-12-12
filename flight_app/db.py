@@ -190,3 +190,20 @@ def get_reservation(reservation_id):
     ).fetchone()
 
 
+def get_flight_reservation_emails(flight_id):
+    """Return email addresses for travelers booked on a flight."""
+
+    rows = get_db().execute(
+        """
+        SELECT traveler_email
+        FROM reservations
+        WHERE flight_id = ?
+        """,
+        (flight_id,),
+    ).fetchall()
+
+    return [
+        row["traveler_email"]
+        for row in rows
+        if row["traveler_email"]
+    ]
