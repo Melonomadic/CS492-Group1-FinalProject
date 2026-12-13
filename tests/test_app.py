@@ -14,12 +14,21 @@ def test_home_page_loads(client):
     assert client.get("/").status_code == 200
 
 
-def test_flight_status_uses_local_schedule(client):
+def test_flight_status_uses_current_database_status(client):
+    from flight_app import db
+
+    with client.application.app_context():
+        db.get_db().execute(
+            "UPDATE flights SET status = ? WHERE flight_number = ?",
+            ("Cancelled", "UA123"),
+        )
+        db.get_db().commit()
+
     response = client.get("/status?flight_number=ua123&date=2026-12-14")
 
     assert response.status_code == 200
     assert b"UA123" in response.data
-    assert b"On Time" in response.data
+    assert b"Cancelled" in response.data
 
 
 def test_flight_status_reports_unknown_flight(client):

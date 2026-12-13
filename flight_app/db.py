@@ -101,6 +101,17 @@ def get_flight(flight_id):
     ).fetchone()
 
 
+def get_flight_by_number(flight_number, departure_date=None):
+    """Retrieve a flight by number and, when provided, departure date."""
+    query = "SELECT * FROM flights WHERE UPPER(flight_number) = ?"
+    parameters = [flight_number.upper()]
+    if departure_date:
+        query += " AND departure_date = ?"
+        parameters.append(departure_date)
+
+    return get_db().execute(query, parameters).fetchone()
+
+
 def search_flights(criteria):
     """Preserve the existing E01 flight search."""
     import db as e01_db
