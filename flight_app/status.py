@@ -1,11 +1,9 @@
 """Flight status lookups backed by the local flight schedule."""
 from datetime import date
-import json
-from pathlib import Path
 import re
 
+from . import db
 
-FLIGHT_DATA = Path(__file__).resolve().parent.parent / "data" / "flights.json"
 FLIGHT_NUMBER_PATTERN = re.compile(r"^[A-Z0-9]{2,3}\d{1,4}$", re.IGNORECASE)
 
 
@@ -23,17 +21,4 @@ def lookup_flight_status(flight_number, departure_date=None):
         except ValueError as error:
             raise ValueError("Enter a valid date in YYYY-MM-DD format.") from error
 
-    with FLIGHT_DATA.open(encoding="utf-8") as file:
-        flights = json.load(file)
-
-    return next(
-        (
-            flight for flight in flights
-            if flight["flight_number"].upper() == flight_number
-            and (
-                not departure_date
-                or flight["departure_date"] == departure_date
-            )
-        ),
-        None,
-    )
+    return db.get_flight_by_number(flight_number, departure_date)
