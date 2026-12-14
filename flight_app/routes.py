@@ -13,7 +13,7 @@ from flask import (
     url_for,
 )
 
-from . import db
+from . import db, notifications
 from .status import lookup_flight_status
 from .validation import validate_search
 
@@ -198,3 +198,31 @@ def confirmation(reservation_id):
         reservation=reservation,
     )
 
+
+@bp.route("/admin/cancel")
+def admin_flights():
+    """S02-T05: Admin page listing flights that can be cancelled."""
+    return render_template("admin_cancel.html", flights=db.get_all_flights())
+
+
+@bp.route("/admin/cancel/<int:flight_id>", methods=["POST"])
+def admin_cancel_flight(flight_id):
+    """S02-T05: Cancel a flight and notify every traveler on it."""
+    flight = db.get_flight(flight_id)
+    if flight is None:
+        abort(404)
+
+    db.cancel_flight(flight_id)
+    rebooking_link = url_for("main.index", _external=True)
+    previews = notifications.preview_cancellation_emails(flight_id, rebooking_link)
+
+    result = None
+    if notifications.smtp_configured():
+        result = notifications.send_cancellation_notifications(flight_id, rebooking_link)
+
+    return render_template(
+        "cancellation_sent.html",
+        flight=db.get_flight(flight_id),
+        previews=previews,
+        result=result,
+    )
