@@ -6,7 +6,7 @@ import smtplib
 from email.message import EmailMessage
 
 from . import db
-
+from .emails import generate_cancellation_email
 
 def send_email(recipient, subject, body):
     """Send an individual email using configured SMTP settings."""
@@ -32,50 +32,42 @@ def send_email(recipient, subject, body):
         smtp.send_message(message)
 
 
-def build_cancellation_email(traveler):
-    """Build a cancellation notification for one traveler."""
-    subject = (
-        f"Flight {traveler['flight_number']} "
-        "Cancellation Notification"
+def smtp_configured():
+    """True when all the email server settings are set."""
+    return all(
+        os.environ.get(name)
+        for name in ("SMTP_HOST", "SMTP_USERNAME", "SMTP_PASSWORD", "SMTP_FROM")
     )
 
-    rebooking_link = os.environ.get(
-        "REBOOKING_URL",
-        "https://example.com/rebooking",
+
+def build_cancellation_email(traveler, rebooking_link=None):
+    """Build a cancellation notification using the S02-T06 template."""
+    link = rebooking_link or os.environ.get("REBOOKING_URL", "our flight search page")
+    phone = os.environ.get("AIRLINE_PHONE", "1-800-555-0100")
+
+    return generate_cancellation_email(
+        traveler["traveler_name"],
+        traveler["flight_number"],
+        traveler["origin"],
+        traveler["destination"],
+        f"{traveler['departure_date']} {traveler['departure_time']}",
+        traveler["airline"],
+        phone,
+        link,
     )
 
-    airline_phone = os.environ.get(
-        "AIRLINE_PHONE",
-        "Contact the airline for assistance.",
-    )
 
-    body = f"""
-Hello {traveler['traveler_name']},
+def preview_cancellation_emails(flight_id, rebooking_link=None):
+    """Return the emails that would go to each traveler on a cancelled flight."""
+    previews = []
+    for traveler in db.get_cancelled_flight_travelers(flight_id):
+        subject, body = build_cancellation_email(traveler, rebooking_link)
+        previews.append(
+            {"to": traveler["traveler_email"], "subject": subject, "body": body}
+        )
+    return previews
 
-We are contacting you to inform you that your flight has been cancelled.
-
-Flight: {traveler['flight_number']}
-From: {traveler['origin']}
-To: {traveler['destination']}
-Departure date: {traveler['departure_date']}
-Departure time: {traveler['departure_time']}
-
-We apologize for the inconvenience.
-
-To review rebooking options, visit:
-{rebooking_link}
-
-For assistance, contact the airline:
-{airline_phone}
-
-Thank you,
-Airline Reservation System
-"""
-
-    return subject, body.strip()
-
-
-def send_cancellation_notifications(flight_id):
+def send_cancellation_notifications(flight_id, rebooking_link=None):
     """Send cancellation emails to all travelers on a cancelled flight."""
     travelers = db.get_cancelled_flight_travelers(flight_id)
 
@@ -88,7 +80,7 @@ def send_cancellation_notifications(flight_id):
     }
 
     for traveler in travelers:
-        subject, body = build_cancellation_email(traveler)
+        subject, body = build_cancellation_email(traveler, rebooking_link)
 
         try:
             send_email(
