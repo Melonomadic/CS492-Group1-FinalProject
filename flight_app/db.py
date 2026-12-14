@@ -212,6 +212,7 @@ def get_cancelled_flight_travelers(flight_id):
             r.traveler_email,
             f.id AS flight_id,
             f.flight_number,
+            f.airline,
             f.origin,
             f.destination,
             f.departure_date,
@@ -225,5 +226,22 @@ def get_cancelled_flight_travelers(flight_id):
         """,
         (flight_id,),
     ).fetchall()
+
+
+def get_all_flights():
+    """Return every flight, for the admin cancellation page."""
+    return get_db().execute(
+        "SELECT * FROM flights ORDER BY departure_date, flight_number"
+    ).fetchall()
+
+
+def cancel_flight(flight_id):
+    """Mark a flight as cancelled."""
+    conn = get_db()
+    conn.execute(
+        "UPDATE flights SET status = 'Cancelled' WHERE id = ?",
+        (flight_id,),
+    )
+    conn.commit()
 
 

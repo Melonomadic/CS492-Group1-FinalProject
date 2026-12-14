@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Cancel a flight · Airline Reservation System{% endblock %}
+{% block content %}
+<h1>Admin: cancel a flight</h1>
+<p>Cancelling a flight emails every traveler booked on it.</p>
+
+<table>
+  <tr><th>Flight</th><th>Route</th><th>Departure</th><th>Status</th><th></th></tr>
+  {% for flight in flights %}
+  <tr>
+    <td>{{ flight.flight_number }}</td>
+    <td>{{ flight.origin }} to {{ flight.destination }}</td>
+    <td>{{ flight.departure_date }} {{ flight.departure_time }}</td>
+    <td>{{ flight.status }}</td>
+    <td>
+      {% if flight.status|lower != "cancelled" %}
+      <form method="post" action="{{ url_for('main.admin_cancel_flight', flight_id=flight.id) }}">
+        <button type="submit">Cancel flight</button>
+      </form>
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}
